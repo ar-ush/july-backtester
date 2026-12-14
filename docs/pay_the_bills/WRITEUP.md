@@ -1,6 +1,6 @@
 # Pay the Bills: trend following across stocks, bonds and gold
 
-GitHub: ar-ush. Code: github.com/ar-ush/july-backtester/tree/pay-the-bills (strategy "PTB C1")
+GitHub: ar-ush. Code: github.com/ar-ush/july-backtester/tree/pay-the-bills. In the code and on the backtest report this strategy is called "PTB C1" (PTB for Pay the Bills, C1 for its label among the 11 versions I tested).
 
 **Result.** From June 2007 to December 2026, after costs, the strategy returned 6.3% a year. Cash (BIL) returned 1.4% and three month T-bills 1.5%, so it beat cash by about 4.8 points a year. Its worst drawdown was 8.3%, against 55.2% for SPY over the same period. It runs on the repo's target weight engine with Yahoo total return prices. Signals are taken at the close and traded at the next open, only settled cash can be spent, and each trade costs 5 bps (1 bp for BIL). I set costs on the safe side, since spreads on these ETFs are usually around 1 bp or less today. Costs came to $11,965 over the whole period, about 0.3 points of return a year.
 
