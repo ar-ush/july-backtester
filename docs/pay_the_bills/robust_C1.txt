@@ -1,0 +1,24 @@
+data loaded in 0.3s
+
+ROBUSTNESS: PTB C1: Multi-Asset Trend Risk Parity (SPY/IEF/GLD/BIL)
+start-date sweep (each window runs to the end date):
+     start    cagr     mdd spy_mdd excess_min  PASS
+2007-06-01    6.31   -8.26  -55.19       4.83  True
+2009-01-02    5.93   -8.26  -33.72       4.52  True
+2011-01-03    5.71   -8.26  -33.72       4.14  True
+2013-01-02    5.18   -8.26  -33.72       3.39  True
+2015-01-02    5.38   -8.26  -33.72       3.29  True
+2017-01-03    6.01   -8.26  -33.72       3.53  True
+2019-01-02    6.83   -8.26  -33.72       4.08  True
+2020-02-03    5.73   -8.26  -33.72       2.87  True
+2021-01-04    5.60   -8.26  -24.50       2.32  True
+2022-01-03    6.34   -8.26  -24.50       2.39  True
+rolling 3y windows: 67 | excess>0 96% | excess>=2% 81% | mdd<spy 100% | worst 3y excess -0.60% | worst 3y mdd -8.26%
+execution delay +1 session: CAGR 6.17% MDD -9.33% excess 4.69% PASS True
+execution delay +2 session: CAGR 6.16% MDD -10.26% excess 4.68% PASS True
+costs x2: CAGR 5.98% MDD -8.40% excess 4.50% PASS True
+costs x4: CAGR 5.31% MDD -9.02% excess 3.83% PASS True
+costs x10: CAGR 3.35% MDD -14.20% excess 1.87% PASS False
+band 2%: CAGR 6.22% MDD -8.33% excess 4.73% turnover/yr 9.91
+band 10%: CAGR 6.24% MDD -8.23% excess 4.76% turnover/yr 7.52
+daily excess t-stat 3.31 | bootstrap excess CAGR 5th/50th/95th pct 2.71%/5.02%/7.40% | P(excess < 2%) 1.8% | P(excess < 0) 0.0%
