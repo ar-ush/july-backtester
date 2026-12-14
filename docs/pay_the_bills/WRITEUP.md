@@ -1,48 +1,15 @@
-# Pay the Bills: Multi-Asset Trend Risk Parity (SPY / IEF / GLD, idle cash in BIL)
+# Pay the Bills: trend following across stocks, bonds and gold
 
-**Result, 2007-06-01 to 2026-12-11, after costs**
-- **CAGR 6.31%.** BIL earned 1.42% and the 3-month T-bill 1.48%, so the excess over cash is **+4.8%/yr**.
-- **Max drawdown −8.3%.** SPY's was **−55.2%**.
-- **Setup:** Yahoo total-return prices on the repo's target-weight engine. Signal at the close, trade at the next open, settled cash only. Costs are 5 bps per trade on SPY, IEF and GLD and 1 bp on BIL.
-- **Files:** code in `custom_strategies/pay_the_bills.py` (`PTB C1`); evidence in `docs/pay_the_bills/RESEARCH_LOG.md`.
+GitHub: ar-ush. Code: github.com/ar-ush/july-backtester/tree/pay-the-bills (strategy "PTB C1")
 
-**Idea.** Hold three assets that behave differently in crises (US stocks, 7–10y Treasuries, gold), each only while it is in an uptrend. Each gets an equal risk budget, and the whole basket is capped at 8% forecast volatility. Every unused dollar sits in BIL, so the "off" position earns exactly the hurdle. The excess is therefore Σwᵢ(rᵢ − r_cash) − costs: we take risk only when the trend says it is being paid for.
+**Result.** From June 2007 to December 2026, after costs, the strategy returned 6.3% a year. Cash (BIL) returned 1.4% and three month T-bills 1.5%, so it beat cash by about 4.8 points a year. Its worst drawdown was 8.3%, against 55.2% for SPY over the same period. It runs on the repo's target weight engine with Yahoo total return prices. Signals are taken at the close and traded at the next open, only settled cash can be spent, and each trade costs 5 bps (1 bp for BIL).
 
-**Rule** (inputs up to the decision close):
-1. **Trend gate:** gᵢ turns on when Pᵢ > 1.01·SMA200, off when Pᵢ < 0.99·SMA200, and otherwise keeps its state.
-2. **Inverse-vol slots:** wᵢ proportional to gᵢ/σ̂ᵢ, using EWMA volatility with λ=0.94. An off slot's weight moves to BIL.
-3. **Volatility cap:** scale the book so √(w′Σ̂w·252) ≤ 8% and the total invested is ≤ 100%.
+**The idea.** The target is modest on return and strict on risk, so I started from cash and asked when it is worth leaving. The strategy can hold three assets that tend to do well at different times: US stocks (SPY), 7 to 10 year Treasuries (IEF) and gold (GLD). Each one is held only while its price is above its 200 day moving average. To avoid flipping on noise, an asset switches on when it closes 1% above the average and off when it closes 1% below it. The assets that are on get equal risk, meaning weights inversely proportional to their recent volatility, and the whole basket is scaled down whenever its forecast volatility is above 8% a year. Anything not invested sits in BIL, so time out of the market still earns the cash rate.
 
-**Why it should work**
-- **Time-series momentum.** Trends persist over 1–12 months across asset classes (Moskowitz–Ooi–Pedersen 2012; Hurst–Ooi–Pedersen 2017). In 2008 the gate held 0% SPY, and the strategy returned +12% while SPY lost −37%.
-- **Diversification.** Treasuries and gold have tended to rally in equity crashes, and inverse-vol sizing stops one asset dominating.
-- **Volatility clusters,** so the volatility cap cuts exposure as turbulence builds.
-- **The excess is spread across sleeves:** SPY +2.2, GLD +1.8 and IEF +1.1 percentage points a year.
+**Why I expect it to work.** Price trends tend to persist for months across stocks, bonds and commodities, and this is one of the better documented effects in finance (Moskowitz, Ooi and Pedersen 2012; Hurst, Ooi and Pedersen 2017). The filter does its job in slow bear markets: in 2008 it held no stocks at all and finished the year up 12% while SPY fell 37%. Bonds and gold have usually held up when stocks crashed, so all three rarely hurt at the same time. Volatility also clusters, so the 8% cap cuts exposure as markets get rough. The excess return is spread out rather than coming from one lucky asset: stocks added about 2.2 points a year over cash, gold 1.8 and bonds 1.1.
 
-**Evidence**
-- **Rules fixed first.** Excess ≥ 2% over the *higher* of BIL and ^IRX, and drawdown below SPY's.
-- **Variants.** I tested 11 variants on the repo's own engine.
-- **Null model.** A static SPY/BIL mix with the same −8% drawdown earns only +1.6% over cash.
-- **Defaults are not tuned.** All 18 grid cells pass (lookback 150/200/250 × vol 6/8/10% × hysteresis 0/1%), with excess of 3.4–5.2%.
-- **Start dates.** It passes for every start year from 2007 to 2022.
-- **Rolling windows.** Its drawdown is below SPY's in all 67 rolling 3-year windows.
-- **Stress tests.** Excess is +3.8% at 4× costs and +4.7% with a one-day execution delay.
-- **Statistics.** Block bootstrap gives P(excess < 2%) = 1.8%; the t-statistic is 3.3.
+**How I tested it.** I fixed the pass rule before running anything: beat the higher of BIL and T-bills by at least 2 points a year, with a smaller drawdown than SPY. I also compared every version against a plain fixed mix of SPY and BIL. A fixed mix with the same 8% drawdown beats cash by only 1.6 points, so the trend rule adds something beyond simply holding less stock. All 18 combinations of lookback (150, 200, 250 days), volatility target (6, 8, 10%) and buffer (0 or 1%) passed, with excess returns between 3.4 and 5.2 points. I kept the settings I chose before the grid, not the best cell. It passes for every start year from 2007 to 2022, and its drawdown was smaller than SPY's in all 67 rolling three year windows. At four times my cost assumption it still beats cash by 3.8 points, and trading one day late still gives 4.7. A block bootstrap puts the chance that the true excess is below 2 points at about 2%.
 
-**What didn't work**
-- **SPY trend gate alone:** −25% drawdown in the 2020 gap crash, and −15% vs cash in 2022.
-- **Vol targeting alone:** −14% vs cash in 2008.
-- **Adding DBC, EFA and TLT:** drawdown rose to −12%.
-- **Averaging five SMA lookbacks:** doubled turnover and failed at 4× costs.
-- **Grossman–Zhou drawdown-budget controller:** it bounded drawdown but "cash lock" after losses cost about 1.4 pp/yr.
-- **VIX term-structure filter:** 13× annual turnover.
-- **No hysteresis:** turnover rose from 8.5× to 15×, and every grid cell got worse.
+**What didn't work.** I tested 11 versions in total. A trend filter on SPY alone fell 25% in the March 2020 crash, which happened faster than a 200 day average can react, and it trailed cash by 15 points in 2022. Volatility targeting on SPY alone had no defence against the slow 2008 decline and trailed cash by 14 points that year. Adding commodities, international stocks or long Treasuries made the drawdown worse (about 12%), mainly because commodities reversed hard in mid 2022. Averaging five moving average lookbacks doubled trading, and the multi asset version of it failed at higher costs. A Grossman and Zhou drawdown budget did limit losses, but it stayed stuck in cash after each loss and gave up about 1.4 points a year. A VIX term structure filter traded 13 times a year without helping. Removing the 1% buffer nearly doubled turnover and made every version worse.
 
-**Where it could fail**
-- **Stocks and bonds falling together while gold stalls.** 2022 returned −4.4% against +1.4% for cash, and the worst drawdown was Mar–Jun 2022.
-- **Choppy, trendless years,** such as 2015 (−4.7%).
-- **High cash rates leave a thinner margin.** In 2023 it returned +6.6% against 4.9% for cash.
-- **Overnight gaps,** which hit before the volatility estimate reacts.
-- **Trend-premium decay** in a sample with few independent crises.
-- **Trading costs above about 45 bps a trade.**
-- **Selection bias.** I picked C1 after seeing 11 backtests, so only forward testing is truly out of sample.
+**Where it could fail.** The worst case is stocks and bonds falling together while gold goes nowhere. That was 2022: the strategy lost 4.4% while cash made 1.4%, and its worst drawdown ran from March to June that year. It can lag cash for a whole year in other conditions too. Choppy 2015 was down 4.7%, and 2026 to date is down 1.0% against 3.5% for cash. When cash pays 5% the margin gets thin, and 2023 made 6.6% against 4.9%. An overnight crash can hit before the volatility estimate reacts. Trend returns could shrink as more money chases them, and 20 years holds only a handful of real crises. Costs would need to reach about 45 bps a trade before it drops under the 2 point hurdle. Last, I picked this version after seeing 11 backtests, so only live trading is truly out of sample.
