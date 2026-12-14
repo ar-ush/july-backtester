@@ -1,0 +1,50 @@
+======================================================================
+1. DATES: are all series measured over the same sessions?
+   ledger   2007-06-01 -> 2026-12-11  rows=4915
+   returns  2007-06-01 -> 2026-12-11  rows=4915
+   columns  ['Strategy', 'Strategy (gfv_aware settlement)', 'Strategy (immediate settlement)', 'BIL (cash sleeve)', 'SPY']
+   any NaN in daily returns? False
+   ledger dates == returns dates? True
+======================================================================
+2. RECOMPUTE HEADLINE FROM THE ENGINE'S OWN DAILY NAV
+   final NAV $330,083 from $100,000
+   CAGR (252-day years) 6.3141%   engine says 6.3141%
+   CAGR (calendar yrs)  6.3057%   (19.53 calendar years)
+   max drawdown         -8.2586%   engine says -8.2586%
+   BIL (cash sleeve)  CAGR 1.4189%  MDD -0.7800%   engine says 1.4189% / -0.7800%
+   SPY                CAGR 10.1078%  MDD -55.1894%   engine says 10.1078% / -55.1894%
+======================================================================
+3. FRESH YAHOO DOWNLOAD (independent of the engine and its cache)
+   SPY sessions in window: 4915  (engine: 4915)
+   SPY buy&hold: CAGR 10.1107%  MDD -55.1894%  (peak-to-trough on daily closes)
+   BIL buy&hold: CAGR 1.4194%
+   ^IRX 3m T-bill yield compounded daily: CAGR 1.5090%
+   SPY worst drawdown: peak 2007-10-09 -> trough 2009-03-09
+   C1  worst drawdown: peak 2022-03-08 -> trough 2022-06-14
+======================================================================
+4. TRANSACTION COSTS (from fills.csv)
+        fills      notional     cost  bps_min  bps_max
+Symbol                                                
+BIL      1329 11,960,028.78 1,196.00     1.00     1.00
+GLD       385  5,410,861.38 2,705.43     5.00     5.00
+IEF       397  7,910,376.08 3,955.19     5.00     5.00
+SPY       516  8,216,500.57 4,108.25     5.00     5.00
+   total cost $11,965 over 19.5 yrs; engine says $11,965
+   avg cost per year as % of avg NAV: 0.309%
+   risk-asset turnover (bought+sold) per year: 5.56x NAV
+   trading days with any fill: 1672 of 4915
+   CAGR before costs (approx) 6.6505% vs after 6.3141%
+======================================================================
+5. TIMING: is today's target traded at the NEXT open (no look-ahead)?
+   max |target(t) - signal(t-1)| = 0.00e+00  (0 means one-session lag)
+   2007-06-06 SPY BUY fill 107.0634 vs Yahoo open that day 107.0634
+   2007-06-06 IEF BUY fill 49.3624 vs Yahoo open that day 49.3624
+   2007-06-06 GLD BUY fill 66.1100 vs Yahoo open that day 66.1100
+======================================================================
+6. TREND GATE re-derived from the fresh Yahoo closes (own code)
+   SPY: gate agrees with engine on 100.00% of 4915 days
+        2008-10-15 engine=0 mine=0.0
+   IEF: gate agrees with engine on 100.00% of 4915 days
+        2008-10-15 engine=0 mine=0.0
+   GLD: gate agrees with engine on 100.00% of 4915 days
+        2008-10-15 engine=0 mine=0.0

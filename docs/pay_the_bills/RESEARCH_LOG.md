@@ -141,7 +141,18 @@ python scripts/ptb_research.py --stage robust --only "PTB C1"
 
 # unit tests (funding, causality / no look-ahead, hysteresis, EWMA, drawdown-cap bound)
 python -m pytest tests/test_pay_the_bills.py -q
+
+# independent check of the final run against a fresh Yahoo download (output: verification.txt)
+python scripts/ptb_verify.py output/runs/ptb-final_<timestamp>
 ```
+
+- **Independent verification (`verification.txt`).** The check:
+  - Recomputes CAGR and max drawdown from the engine's daily NAV, and redownloads SPY, BIL, IEF, GLD and ^IRX from Yahoo.
+  - Confirms that the strategy, SPY and BIL cover the same 4,915 sessions (2007-06-01 to 2026-12-11).
+  - Confirms that every target is traded at the next open, and that fills match Yahoo's opens.
+  - Confirms that the trend gate rebuilt from the fresh closes agrees with the engine on 100% of days.
+  - Confirms that every fill was charged exactly 5 bps (1 bp for BIL), $11,965 in total.
+  - ^IRX compounded per session gives 1.51%, against 1.48% in the research harness. The difference comes from the accrual convention. Excess over T-bills is about 4.8% under either.
 
 - **`--risk-free-rate 0.015`.** This sets the tearsheet's rf Sharpe to the realised average T-bill rate over the period, about 1.5%, instead of the repo default of 5%. The main comparison, "Sharpe vs BIL", uses BIL's actual daily return.
 - **Data caveat.** Yahoo data is re-fetched after the 24-hour cache expires, so small revisions are possible.
