@@ -57,15 +57,18 @@ def _mdd(r: pd.Series) -> float:
 
 
 class Lab:
-    def __init__(self, start, end):
+    def __init__(self, start, end, prefixes=("PTB",)):
         self.cfg = dict(CONFIG)
         self.cfg.update({"data_provider": "yahoo", "start_date": start, "end_date": end})
         self.start, self.end = start, end
         self.entries = get_target_weight_strategies()
+        # get_data_service() reads the global CONFIG, not self.cfg; without this the
+        # fetch goes to config.py's default provider (polygon) once the cache expires
+        CONFIG["data_provider"] = "yahoo"
         self.fetcher = get_data_service()
         self.data = {}
         for name, e in self.entries.items():
-            if not name.startswith("PTB"):
+            if not name.startswith(tuple(prefixes)):
                 continue
             d, _ = fetch_inputs(e, self.cfg, self.fetcher)
             self.data.update(d)
