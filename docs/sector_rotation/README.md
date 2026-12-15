@@ -40,13 +40,13 @@ SPY over the window: 10.11% a year with a 55.19% max drawdown. Cash: BIL 1.42%, 
 
 | Strategy | CAGR | Max DD | Excess | Excess at 4x costs | Null at same DD | Passes |
 |---|---|---|---|---|---|---|
-| S1, the four rules as given | 3.47% | 15.7% | 1.98% | 0.76% | 2.64% | borderline |
+| S1, the full strategy (all four rules) | 3.47% | 15.7% | 1.98% | 0.76% | 2.64% | borderline |
 | S0, same rules but hold every eligible sector (no ranking) | 4.26% | 10.9% | 2.78% | 2.15% | 2.07% | yes |
 | S2, C1's design on sectors (equal risk, no ranking) | 5.21% | 17.8% | 3.73% | 2.52% | 2.83% | yes |
 | A3, trend and 10% vol on SPY alone | 5.98% | 12.9% | 4.50% | 3.81% | 2.33% | yes |
 | C1, the Pay the Bills submission | 6.31% | 8.3% | 4.83% | 3.83% | 1.63% | yes |
 
-S1 does meet the task as written: it beats cash by about 2 points a year and its worst drawdown is 15.7% against 55.2% for SPY. It misses my stricter bar (at least 2 points above both cash series) by 0.02 points. The bigger problem is that a plain fixed mix of about a quarter SPY and three quarters BIL, with the same 15.7% drawdown, would have earned more (2.64 points over cash against 1.98), and at four times the costs S1 falls to 0.76. So as specified it does not earn its turnover, which is 10.7 times NAV a year.
+S1 does meet the task as written: it beats cash by about 2 points a year and its worst drawdown is 15.7% against 55.2% for SPY. It misses my stricter bar (at least 2 points above both cash series) by 0.02 points. The bigger problem is that a plain fixed mix of about a quarter SPY and three quarters BIL, with the same 15.7% drawdown, would have earned more (2.64 points over cash against 1.98), and at four times the costs S1 falls to 0.76. So S1 does not earn its turnover, which is 10.7 times NAV a year.
 
 ### Against the task's two conditions
 
@@ -116,7 +116,7 @@ Year by year, S1 against SPY: 2008 -8.2% (SPY -36.8%), 2014 -0.8% (+13.5%), 2015
 
 ## Robustness
 
-| Check | S1 (as given) | S0 (no ranking) | C1 (submission) |
+| Check | S1 (all four rules) | S0 (no ranking) | C1 (submission) |
 |---|---|---|---|
 | Start years that pass, of 10 (2007 to 2022) | 3 | 7 | 10 |
 | Rolling 3 year windows that beat cash, of 67 | 84% | 91% | 96% |

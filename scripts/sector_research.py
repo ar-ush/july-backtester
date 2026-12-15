@@ -48,7 +48,7 @@ C1 = "PTB C1: Multi-Asset Trend Risk Parity (SPY/IEF/GLD/BIL)"
 NULL = "PTB Null: Static 30/70 SPY/BIL"
 
 ABLATIONS = {
-    "S1 as specified": {},
+    "S1 (all four rules)": {},
     "no trend rule": {"trend": False},
     "no vol target (up to 100% in 3 sectors)": {"target": None},
     "no daily exit (trend checked at month end only)": {"daily_exit": False},
