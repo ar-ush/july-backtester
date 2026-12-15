@@ -1,0 +1,54 @@
+data loaded in 0.3s; cash BIL, test 2007-06-01 to 2026-12-11
+
+SPY over the window: CAGR 10.11%, max drawdown -55.19%; BIL 1.42%, ^IRX 1.48%
+
+BASELINE (excess = CAGR minus the higher of BIL and ^IRX; null = static SPY/BIL mix with the same drawdown)
+                                     strategy  cost_x    cagr     mdd     vol excess_min sharpe_vs_cash avg_risk_weight turnover_per_year cost_pct_total  PASS null_ex_same_dd
+SR S1: Sector Momentum Top 3, Trend + 10% Vol     1.0    3.47  -15.73    9.39       1.98           0.26            0.61             10.74          10.83 False            2.64
+SR S1: Sector Momentum Top 3, Trend + 10% Vol     4.0    2.24  -16.85    9.40       0.76           0.13            0.61             10.72          38.00 False            2.75
+          SR S0: All Sectors, Trend + 10% Vol     1.0    4.26  -10.86    7.58       2.78           0.40            0.56              6.97           5.96  True            2.07
+          SR S0: All Sectors, Trend + 10% Vol     4.0    3.63  -11.82    7.58       2.15           0.32            0.56              6.97          22.27  True            2.19
+     SR S2: Sector Trend Risk Parity, 10% Vol     1.0    5.21  -17.79    9.08       3.73           0.45            0.70             10.86          12.50  True            2.83
+     SR S2: Sector Trend Risk Parity, 10% Vol     4.0    4.00  -19.47    9.09       2.52           0.32            0.70             10.85          43.65  True            3.06
+                   PTB A3: Trend x Vol Target     1.0    5.98  -12.92    8.55       4.50           0.56            0.60              8.05           7.56  True            2.33
+                   PTB A3: Trend x Vol Target     4.0    5.29  -13.19    8.55       3.81           0.48            0.60              8.05          27.97  True            2.36
+        PTB C1: Multi-Asset Trend Risk Parity     1.0    6.31   -8.26    6.49       4.83           0.76            0.82              8.81          11.96  True            1.63
+        PTB C1: Multi-Asset Trend Risk Parity     4.0    5.31   -9.02    6.50       3.83           0.61            0.82              8.81          42.98  True            1.76
+
+SUB-PERIODS, cost 1x (ex = excess over cash, mdd = strategy max drawdown)
+                                     strategy 2007-2012 ex 2007-2012 mdd 2013-2019 ex 2013-2019 mdd 2020-2026 ex 2020-2026 mdd IS 2007-2018 ex IS 2007-2018 mdd OOS 2019-2026 ex OOS 2019-2026 mdd 2008 ex 2008 mdd 2020 ex 2020 mdd 2022 ex 2022 mdd 2025 ex 2025 mdd
+SR S1: Sector Momentum Top 3, Trend + 10% Vol        -0.91        -15.73         6.49        -14.36        -0.15        -13.97            2.31           -15.73             1.50            -13.97   -9.78    -9.06    5.24   -10.53  -10.14   -10.38   -6.98   -11.83
+          SR S0: All Sectors, Trend + 10% Vol        -0.04        -10.86         6.12        -10.08         1.73        -10.05            3.24           -10.86             2.10            -10.05   -6.94    -5.89    1.73   -10.05   -8.05    -7.57   -3.54    -8.44
+     SR S2: Sector Trend Risk Parity, 10% Vol        -0.05        -17.79         8.31        -11.65         2.27        -13.83            3.90           -17.79             3.49            -13.83  -15.61   -14.22    4.66    -9.50  -10.53   -12.30   -6.26   -12.04
+                   PTB A3: Trend x Vol Target         1.65        -10.36         7.67        -10.44         3.65        -12.92            4.55           -10.44             4.43            -12.92    0.01    -0.77    0.93   -12.92   -8.91    -7.77    4.84    -6.32
+        PTB C1: Multi-Asset Trend Risk Parity         8.51         -6.54         3.55         -7.09         3.17         -8.26            5.29            -7.09             4.15             -8.26   10.34    -6.54    7.56    -4.82   -6.41    -8.26   14.17    -2.84
+
+ABLATION: S1 with one rule changed at a time (cost 1x)
+                                        variant    cagr     mdd     vol excess_min sharpe_vs_cash avg_risk_weight turnover_per_year cost_pct_total  PASS IS 2007-2018 ex OOS 2019-2026 ex
+                                S1 as specified    3.47  -15.73    9.39       1.98           0.26            0.61             10.74          10.83 False            2.31             1.50
+                                  no trend rule    4.76  -25.66   10.10       3.28           0.37            0.66              9.24          10.91  True            3.08             3.57
+        no vol target (up to 100% in 3 sectors)    4.79  -30.99   13.49       3.30           0.31            0.82             10.51          12.76  True            3.33             3.27
+no daily exit (trend checked at month end only)    4.31  -15.03    9.79       2.82           0.34            0.64              9.54          10.87  True            3.14             2.36
+                    1% buffer on the trend rule    3.42  -19.16    9.47       1.93           0.25            0.62             10.44          10.43 False            2.28             1.42
+               vol scale set monthly, not daily    4.02  -15.41    9.59       2.53           0.31            0.61              9.10          10.08  True            3.22             1.53
+                               3 month momentum    4.77  -16.21    9.34       3.29           0.39            0.61             11.95          13.94  True            3.08             3.61
+                              12 month momentum    4.46  -16.99    9.35       2.98           0.36            0.61             10.04          10.22  True            2.41             3.82
+                            12-1 month momentum    4.32  -15.45    9.37       2.84           0.35            0.61             10.19          10.18  True            2.39             3.51
+                                          top 2    3.79  -15.34    9.52       2.31           0.29            0.58             11.80          12.17  True            2.85             1.51
+                                          top 4    3.93  -16.74    9.11       2.45           0.31            0.62              9.83          10.05  True            2.43             2.46
+                                          top 5    3.74  -16.26    8.96       2.26           0.30            0.62              9.25           8.93  True            2.67             1.65
+                       top 9 (= S0, no ranking)    4.26  -10.86    7.58       2.78           0.40            0.56              6.97           5.96  True            3.24             2.10
+
+SELECTION: annualised next-month return of month-end groups among trend-eligible sectors
+lookback  months    top3 all_eligible bottom3 top_minus_bottom_t top3_beats_eligible
+      3m     196    8.95         8.39    8.72               0.13               54.08
+ 6m (S1)     196    6.77         8.39    9.26              -0.83               48.47
+     12m     196    9.09         8.39    8.41               0.23               54.08
+   12-1m     196    8.83         8.39    8.63               0.08               53.06
+
+GRID SR S1: Sector Momentum Top 3, Trend + 10% Vol (9 SPDR sectors/BIL): 72 combos | pass both 86% | excess min/median/max 1.57%/2.76%/4.46% | mdd worst/median -24.06%/-16.36% | OOS 2019-2026 excess median 2.49%
+median excess by slots: {2: '2.38%', 3: '2.89%', 4: '2.72%', 5: '2.82%'} | by lookback: {63: '2.48%', 126: '2.32%', 252: '3.25%'}
+
+GRID SR S2: Sector Trend Risk Parity, 10% Vol (9 SPDR sectors/BIL): 18 combos | pass both 100% | excess min/median/max 2.44%/3.44%/4.32% | mdd worst/median -23.67%/-17.43% | OOS 2019-2026 excess median 2.56%
+
+done in 329.4s
