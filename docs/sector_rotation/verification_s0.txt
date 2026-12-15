@@ -1,0 +1,61 @@
+run: output/runs/sr-s0_2026-12-15_22-51-15/portfolio_runs\SPDR-Sectors-BIL\SR_S0_All_Sectors,_Trend_+_10%_Vol_9_SPDR_sectors_BIL\
+==============================================================================
+1. DATES
+   ledger  2007-06-01 -> 2026-12-11  rows 4915
+   returns 2007-06-01 -> 2026-12-11  rows 4915  columns ['Strategy', 'Strategy (gfv_aware settlement)', 'Strategy (immediate settlement)', 'BIL (cash sleeve)', 'SPY']
+   same sessions: True   any NaN: False
+==============================================================================
+2. HEADLINE FROM THE ENGINE'S OWN NAV
+   final NAV $225,692 from $100,000
+   CAGR 4.2618%  (engine 4.2618%)   max DD -10.8550%  (engine -10.8550%)
+   BIL (cash sleeve)  CAGR 1.4189%  max DD -0.7800%  (engine 1.4189% / -0.7800%)
+   SPY                CAGR 10.1078%  max DD -55.1894%  (engine 10.1078% / -55.1894%)
+==============================================================================
+3. FRESH YAHOO DOWNLOAD
+   XLB  first bar 2005-06-01  sessions in window 4915
+   XLE  first bar 2005-06-01  sessions in window 4915
+   XLF  first bar 2005-06-01  sessions in window 4915
+   XLI  first bar 2005-06-01  sessions in window 4915
+   XLK  first bar 2005-06-01  sessions in window 4915
+   XLP  first bar 2005-06-01  sessions in window 4915
+   XLU  first bar 2005-06-01  sessions in window 4915
+   XLV  first bar 2005-06-01  sessions in window 4915
+   XLY  first bar 2005-06-01  sessions in window 4915
+   SPY  first bar 2005-06-01  sessions in window 4915
+   BIL  first bar 2007-05-30  sessions in window 4915
+   SPY buy and hold: CAGR 10.1107%  max DD -55.1894%
+   BIL buy and hold: CAGR 1.4194%   ^IRX 3 month T-bill compounded: CAGR 1.5090%
+   strategy worst drawdown: peak 2007-07-19 -> trough 2009-07-07
+==============================================================================
+4. COSTS (fills.csv)
+        fills      notional     cost  bps_min  bps_max
+Symbol                                                
+BIL       722 10,527,432.98 1,052.74     1.00     1.00
+XLB       222  1,277,474.26   638.74     5.00     5.00
+XLE       223  1,090,766.70   545.38     5.00     5.00
+XLF       203    927,609.27   463.80     5.00     5.00
+XLI       219    889,088.45   444.54     5.00     5.00
+XLK       257    910,604.27   455.30     5.00     5.00
+XLP       249  1,329,766.82   664.88     5.00     5.00
+XLU       221  1,087,178.60   543.59     5.00     5.00
+XLV       200  1,183,189.54   591.59     5.00     5.00
+XLY       195  1,119,898.83   559.95     5.00     5.00
+   total $5,961 (engine $5,961); 0.208% of average NAV a year
+==============================================================================
+5. TIMING
+   max |target(t) - signal(t-1)| = 0.00e+00   (0 = decided at the close, traded next open)
+   856 sector buys: fill price vs fresh Yahoo open, max relative gap 1.22e-06
+==============================================================================
+6. RULES RE-IMPLEMENTED FROM SCRATCH ON THE FRESH PRICES
+   same sectors held on 100.00% of 4915 sessions (0 sessions differ)
+   basket size (sum of weights): median gap 0.00e+00, 95th pct 2.21e-06, max 0.000
+==============================================================================
+7. SEPARATE SIMPLE BACKTEST (fresh prices, my weights, no band, no settlement)
+   simple backtest: CAGR 4.51%  max DD -11.89%
+   engine (settled cash, 5 pt band): CAGR 4.26%  max DD -10.85%
+   engine (Strategy (immediate settlement)): CAGR 4.50%  max DD -11.82%
+==============================================================================
+8. TASK CONDITIONS (fresh-download benchmarks)
+   return: CAGR 4.26% vs BIL 1.42% (+2.84%) and T-bills 1.51% (+2.75%)
+           beats cash by >= 1 pt: True   by >= 2 pts: True
+   risk:   max DD -10.85% vs SPY -55.19%   smaller: True

@@ -64,6 +64,7 @@ ABLATIONS = {
 }
 GRID_S1 = {"mom": [63, 126, 252], "top": [2, 3, 4, 5], "h": [0.0, 0.01], "target": [0.08, 0.10, 0.12]}
 GRID_S2 = {"n": [150, 200, 250], "target": [0.08, 0.10, 0.12], "h": [0.0, 0.01]}
+GRID_S0 = {"n": [150, 200, 250], "target": [0.08, 0.10, 0.12], "h": [0.0, 0.01], "daily_exit": [True, False]}
 COLS = ["cagr", "mdd", "vol", "excess_min", "sharpe_vs_cash", "avg_risk_weight", "turnover_per_year",
         "cost_pct_total", "PASS"]
 
@@ -111,6 +112,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", default="all", choices=["all", "baseline", "ablation", "selection", "grid", "robust"])
     ap.add_argument("--only", default="SR S1")
+    ap.add_argument("--grids", default="S1,S2,S0", help="which grids the grid stage runs")
     ap.add_argument("--start", default="2007-06-01")
     ap.add_argument("--end", default="2026-12-11")
     args = ap.parse_args()
@@ -166,7 +168,8 @@ def main():
                          "top3_beats_eligible"]))
 
     if run_all or args.stage == "grid":
-        for n, grid in ((S1, GRID_S1), (S2, GRID_S2)):
+        grids = {"S1": (S1, GRID_S1), "S2": (S2, GRID_S2), "S0": (S0, GRID_S0)}
+        for n, grid in (grids[g] for g in args.grids.split(",")):
             keys = list(grid)
             rows = []
             for combo in itertools.product(*grid.values()):
@@ -185,6 +188,9 @@ def main():
             if "top" in g:
                 print("median excess by slots:", {k: f"{v:.2%}" for k, v in g.groupby("top").excess_min.median().items()},
                       "| by lookback:", {k: f"{v:.2%}" for k, v in g.groupby("mom").excess_min.median().items()})
+            if "daily_exit" in g:
+                print(show(g.sort_values("excess_min"), keys + ["cagr", "mdd", "excess_min", "IS 2007-2018 ex",
+                                                                "OOS 2019-2026 ex", "PASS"]))
     print(f"\ndone in {time.time() - t0:.1f}s")
 
 

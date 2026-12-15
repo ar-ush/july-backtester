@@ -4,6 +4,25 @@ Branch `sector-rotation`, built on top of `pay-the-bills`. Same engine, same cos
 
 Code: `custom_strategies/sector_rotation.py` (strategies), `scripts/sector_research.py` (study), `tests/test_sector_rotation.py` (11 tests). Reports: `SectorRotation_S1_tearsheet.pdf` and `SectorRotation_S0_tearsheet.pdf` in this folder, made with `main.py` and `report.py`.
 
+## Funds used
+
+| Ticker | Fund | Role |
+|---|---|---|
+| XLB | Materials Select Sector SPDR | traded |
+| XLE | Energy Select Sector SPDR | traded |
+| XLF | Financial Select Sector SPDR | traded |
+| XLI | Industrial Select Sector SPDR | traded |
+| XLK | Technology Select Sector SPDR | traded |
+| XLP | Consumer Staples Select Sector SPDR | traded |
+| XLU | Utilities Select Sector SPDR | traded |
+| XLV | Health Care Select Sector SPDR | traded |
+| XLY | Consumer Discretionary Select Sector SPDR | traded |
+| BIL | SPDR Bloomberg 1-3 Month T-Bill ETF | cash: every dollar not in a sector |
+| SPY | SPDR S&P 500 ETF | not traded; the drawdown yardstick |
+| ^IRX | 13 week T-bill yield (an index, not a fund) | not traded; the second cash yardstick |
+
+The nine sector funds all started in December 1998, so the universe was knowable on day one and none of them was picked for having survived.
+
 ## The rules tested (S1)
 
 Universe: the nine original Select Sector SPDRs (XLB, XLE, XLF, XLI, XLK, XLP, XLU, XLV, XLY), all trading since 1998. XLRE (2015) and XLC (2018) are left out because the engine will not trade a fund that starts after the first session. Nothing is missing from the market because of that: real estate sat inside XLF and the communication names (GOOGL, META, NFLX, telecoms) sat inside XLK, XLY and the old telecom sector before those funds were created.
@@ -28,6 +47,27 @@ SPY over the window: 10.11% a year with a 55.19% max drawdown. Cash: BIL 1.42%, 
 | C1, the Pay the Bills submission | 6.31% | 8.3% | 4.83% | 3.83% | 1.63% | yes |
 
 S1 does meet the task as written: it beats cash by about 2 points a year and its worst drawdown is 15.7% against 55.2% for SPY. It misses my stricter bar (at least 2 points above both cash series) by 0.02 points. The bigger problem is that a plain fixed mix of about a quarter SPY and three quarters BIL, with the same 15.7% drawdown, would have earned more (2.64 points over cash against 1.98), and at four times the costs S1 falls to 0.76. So as specified it does not earn its turnover, which is 10.7 times NAV a year.
+
+### Against the task's two conditions
+
+Benchmarks from a fresh Yahoo download: BIL 1.42% a year, three month T-bills 1.51%, SPY max drawdown 55.19%.
+
+| | Return condition: beat cash by 1 to 2 pts a year after costs | Risk condition: max drawdown smaller than SPY's 55.2% |
+|---|---|---|
+| S1 | +2.05 over BIL, +1.96 over T-bills. Meets 1 pt; just under 2 pts against T-bills | 15.7%. Meets it |
+| S0 | +2.84 over BIL, +2.75 over T-bills. Meets both | 10.9%. Meets it |
+| C1 | +4.89 over BIL, +4.80 over T-bills. Meets both | 8.3%. Meets it |
+
+### Risk against return
+
+| | CAGR | Volatility | Max DD | Sharpe over cash | Worst calendar year | Losing years of 20 |
+|---|---|---|---|---|---|---|
+| SPY buy and hold | 10.11% | 19.7% | 55.2% | 0.51 | -36.8% (2008) | 4 |
+| S1 | 3.47% | 9.4% | 15.7% | 0.26 | -9.4% (2015) | 9 |
+| S0 | 4.26% | 7.6% | 10.9% | 0.40 | -7.4% (2015) | 5 |
+| C1 | 6.31% | 6.5% | 8.3% | 0.76 | -4.7% (2015) | 4 |
+
+The risk condition is the easy one: anything that spends most of its time half in cash will have a much smaller drawdown than SPY. The test that matters is return per unit of risk. Both sector strategies earn less per unit of risk than simply holding SPY (Sharpe 0.26 and 0.40 against 0.51), so they cut drawdowns mainly by owning less stock, not by timing it well. C1 is the only one that beats SPY on that measure.
 
 ## Why: the momentum ranking had no edge
 
@@ -89,6 +129,33 @@ Year by year, S1 against SPY: 2008 -8.2% (SPY -36.8%), 2014 -0.8% (+13.5%), 2015
 
 S1 stops passing for any start from 2015 on, and from 2020 on it trails cash. It is also sensitive to execution: one day of delay or double the costs takes it under 2 points. S0 holds up much better on every line.
 
+## Is it overfit?
+
+Overfitting means trying many versions and reporting the one that happened to fit the past best. Three checks:
+
+1. Nobody tuned S1. Its numbers (200 days, 6 months, 3 sectors, 10% vol) were given before any test ran, and they are textbook defaults. Among the 72 versions in its grid, S1 ranks 65th: 64 versions did better. A cherry-picked result sits at the top of its grid, not near the bottom.
+2. S0 is not tuned either. It keeps S1's settings and only drops the ranking. In its own grid of 36 (SMA 150/200/250, vol target 8/10/12%, buffer 0 or 1%, daily exit on or off) it ranks 28th, and 35 of the 36 pass both conditions. Every version beats cash by at least 2.5 points over 2007 to 2018. Over 2019 to 2026 the median is 2.6 points and the worst is 0.8.
+3. I did not switch to the settings that looked better after the fact. 3 month momentum, dropping the daily exit or a 12% vol target all show higher returns. But the selection test above found no real signal in any lookback, and a higher vol target just takes more risk. Changing to them would be the overfit.
+
+What can still mislead: all of this is one 19.5 year history of one market, and about 125 versions were run in this study. The statistical evidence for S0 is moderate, not strong: a t-stat of 1.74 for its daily excess over cash, under the 1.96 usually asked for, and a 4% bootstrap chance that its true excess is below zero. C1 has a t-stat of 3.31.
+
+## Independent verification (`scripts/sr_verify.py`, `verification_s1.txt`, `verification_s0.txt`)
+
+The checker does not import the strategy code. It re-downloads every ticker from Yahoo and rebuilds the rules from their plain description.
+
+| Check | S1 | S0 |
+|---|---|---|
+| Ledger, returns and benchmarks on the same 4,915 sessions, no gaps | yes | yes |
+| CAGR and max drawdown recomputed from the engine's daily NAV | 3.4655% / -15.7293%, exact match | 4.2618% / -10.8550%, exact match |
+| SPY recomputed from a fresh download | 10.11%, -55.19%, match | same |
+| Every fill charged exactly 5 bps (sectors) or 1 bp (BIL); total cost | yes; $10,828 (0.41% of NAV a year) | yes; $5,961 (0.21% a year) |
+| Target on day t equals the signal from the close of day t-1 | exact (gap 0) | exact (gap 0) |
+| Fill prices against the fresh Yahoo open that day | within 0.0001% on all 730 buys | within 0.0001% on all 856 buys |
+| Rules rebuilt from scratch pick the same sectors | 4,915 of 4,915 days | 4,915 of 4,915 days |
+| A separate simple backtest (no band, cash usable at once) | 3.47%, DD -15.9% | 4.51%, DD -11.9% (engine with cash usable at once: 4.50%) |
+
+The engine's headline is the conservative one: it lets a sale's cash be spent only after it settles (two days, one from May 2024), which costs S0 about a quarter point a year against the simple version.
+
 ## Conclusion
 
 The four rules make a strategy that clears the task, but only just, and it does worse than a fixed SPY/BIL mix with the same drawdown. Everything that works in it comes from the trend rule and the vol target. The momentum ranking adds turnover and concentration and no return. If sectors are the universe, S0 (hold every sector above its average, scaled to 10% vol) is the better version: 2.78 points over cash, a 10.9% worst drawdown, and it still passes at four times the costs. But the same two rules applied to SPY alone do better again, and C1, which adds Treasuries and gold, beats all of them on both return and drawdown. Spreading risk across assets that behave differently (stocks, bonds, gold) helped far more than choosing between parts of the stock market, which mostly fall together in a crisis. C1 stays the submission.
@@ -98,9 +165,12 @@ The four rules make a strategy that clears the task, but only just, and it does 
 ```
 python scripts/sector_research.py --stage all
 python scripts/sector_research.py --stage robust --only "SR S"
+python scripts/sector_research.py --stage grid --grids S0
+python scripts/sr_verify.py output/runs/<sr-s1 run folder> 3
+python scripts/sr_verify.py output/runs/<sr-s0 run folder> 9
 python main.py --provider yahoo --start 2007-06-01 --end 2026-12-11 --risk-free-rate 0.015 --portfolio-strategy "SR S1: Sector Momentum Top 3, Trend + 10% Vol (9 SPDR sectors/BIL)" --name sr-s1
 python report.py --all output/runs/<run folder>
 python -m pytest tests/test_sector_rotation.py
 ```
 
-`study_log.txt` and `robustness_log.txt` are the printed output of the two research commands; the CSVs are the tables behind them.
+`study_log.txt`, `robustness_log.txt` and `grid_S0_log.txt` are the printed output of the research commands, `verification_s1.txt` and `verification_s0.txt` of the checker; the CSVs are the tables behind them.
